@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="title">
+<title id="title">DSEasy · 让深度思考，更简单</title>
+<defs>
+ <linearGradient id="sky" x2="1" y2=".35"><stop stop-color="#101737"/><stop offset=".65" stop-color="#24388c"/><stop offset="1" stop-color="#5169ec"/></linearGradient>
+ <radialGradient id="planet" cx=".28" cy=".18" r=".85"><stop stop-color="#fff"/><stop offset=".44" stop-color="#a6dfff"/><stop offset=".77" stop-color="#7886ff"/><stop offset="1" stop-color="#383897"/></radialGradient>
+ <path id="spark" d="M0 -14Q2 -2 14 0Q2 2 0 14Q-2 2 -14 0Q-2 -2 0 -14" fill="#fff"/>
+</defs>
+<rect width="1200" height="300" rx="24" fill="url(#sky)"/>
+<g font-family="Inter, Arial, PingFang SC, sans-serif" fill="white">
+ <text x="66" y="67" font-size="21" letter-spacing="4" fill="#b5d8ff">HARMONYOS   /   ANDROID</text>
+ <text x="60" y="171" font-size="106" font-weight="700" letter-spacing="-4">DSEasy</text>
+ <text x="65" y="243" font-size="37" letter-spacing="4">让深度思考，更简单</text>
+</g>
+<g transform="translate(923 150) rotate(-22)" fill="none" stroke="#c1e5ff">
+ <ellipse rx="420" ry="125" opacity=".26"/><ellipse rx="310" ry="93" opacity=".48"/>
+ <ellipse rx="216" ry="53" stroke-width="3"/>
+ <circle r="104" fill="url(#planet)" stroke="none"/>
+ <path d="M-216 0a216 53 0 0 0 432 0" stroke="white" stroke-width="4"/>
+ <circle cx="-270" cy="-46" r="9" fill="#7af7ff"/><circle cx="166" cy="34" r="6" fill="white"/>
+</g>
+<use href="#spark" x="746" y="68"/><use href="#spark" x="1120" y="196"/><use href="#spark" x="590" y="219"/>
+<path stroke="#cefaff" stroke-linecap="round" stroke-width="5" d="M556 69h0M652 158h0M781 246h0M1060 38h0M1130 260h0M1160 119h0M847 42h0"/>
+</svg>

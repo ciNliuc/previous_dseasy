@@ -1,0 +1,140 @@
+// ============================================================
+// 文件：entry/src/main/module.json5 —— entry 模块的「说明书」
+// ------------------------------------------------------------
+// 给非代码同学：这个文件告诉系统三件事——
+//   ① 我是谁：模块名 entry、类型是入口模块（一个 App 只有一个）；
+//   ② 我提供什么能力：一个叫 EntryAbility 的启动入口，
+//      手机桌面点图标时系统就是找它；
+//   ③ 我需要什么权限：联网、麦克风（语音输入用）。
+// 每一项下面都有解释，改权限或加 ability 都从这里入手。
+// ============================================================
+{
+  "module": {
+    // name：模块名，工程内唯一，与目录名 entry 对应
+    "name": "entry",
+    // type：模块类型。entry = 入口模块（一个应用只能有一个）；
+    // 其它取值还有 feature（功能模块，按需下载）/ shared（共享库）
+    "type": "entry",
+    // description：模块描述，$string:module_desc 从字符串资源里取（当前「DSeasy主模块」）
+    "description": "$string:module_desc",
+    // mainElement：主入口 ability 的名字。启动应用时系统先找它，
+    // 名字必须与下面 abilities 里某一项的 name 完全一致
+    "mainElement": "EntryAbility",
+    // deviceTypes：允许安装的设备形态
+    // 【暂时只发手机】AGC 应用只勾了「手机」，包内类型也要一致，
+    // 否则上传预检会报"应用支持的设备类型与软件包不一致"。
+    // 以后要发平板 / PC，先把这里加回来，再去 AGC 把对应设备勾上。
+    "deviceTypes": [
+      "phone" // 手机
+    ],
+    // deliveryWithInstall：是否随应用一起安装。true = 用户装 App 时这个模块一起装上，
+    // 不会出现「装了主程序却少一块功能」
+    "deliveryWithInstall": true,
+    // installationFree：是否免安装（原子化服务，用的时候临时拉起）。
+    // false = 常规安装型应用，从应用市场下载后常驻
+    "installationFree": false,
+    // pages：页面路由表，指向 resources/base/profile/main_pages.json，
+    // 里面列出本模块有哪些页面（当前只有 pages/Index）。
+    // 新增独立页面必须同时改那个文件，否则跳转会找不到页面
+    "pages": "$profile:main_pages",
+    // abilities：本模块提供的 ability（应用里的一个「能力」，入口页就是一个 ability）
+    "abilities": [
+      {
+        // name：ability 的名字，必须与 mainElement 一致，也是权限 usedScene 里的引用名
+        "name": "EntryAbility",
+        // srcEntry：这个 ability 的代码文件位置（相对 module.json5 所在目录）
+        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        // description：ability 描述，从字符串资源取
+        "description": "$string:EntryAbility_desc",
+        // icon：在多任务 / 设置里展示的图标
+        "icon": "$media:layered_image",
+        // label：展示名，从字符串资源取（当前「DSeasy」）
+        "label": "$string:EntryAbility_label",
+        // startWindowIcon / startWindowBackground：启动页的图标与背景色。
+        // 冷启动时系统先显示这张「开机画面」，等页面画好再切走，避免白屏
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        // exported：是否允许其它应用拉起这个 ability。true = 允许
+        //（桌面启动器也算「其它应用」，所以入口这里必须是 true）
+        "exported": true,
+        // backgroundModes：允许哪些长时任务。dataTransfer = 数据传输类，
+        // 生成回答时用它让 App 退到后台/熄屏后仍能继续收流，不被系统挂起。
+        "backgroundModes": [
+          "dataTransfer"
+        ],
+        // skills：什么条件下能拉起这个 ability。
+        // entity.system.home + action.system.home 是固定搭配，
+        // 表示「桌面图标点开就启动我」
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ]
+      }
+    ],
+    // requestPermissions：向系统申请的权限清单。
+    // 注意：写在这里只是「申请」，敏感权限还要运行时弹窗让用户点同意
+    // 沉浸光感（系统材质）应用级开关，见开发规范 §9。
+    // 取值：
+    //   enable  —— 批量打开：Toast、菜单、弹窗、Toggle/Slider/Select、Navigation 标题栏等
+    //              凡是系统支持沉浸光感的组件，自动获得「折射+高光+阴影」的系统材质；
+    //   default —— 不写这个字段就是 default，行为与 enable 类似（系统升级到 API 26 后默认开）；
+    //   disable —— 全局禁用，连组件级设置也不生效。
+    // 为什么现在就写：这条只是配置，API 24 的系统会直接忽略它；
+    //   等设备升到 HarmonyOS 7（API 26）后自动生效，不用再发一版。
+    // 注意：它只作用于「系统组件」；本 App 自绘的顶栏和输入胶囊不在此列，
+    //   那两块仍走 Theme.ets 的自绘玻璃配方（原因见开发规范 §9）。
+    "metadata": [
+      {
+        "name": "ohos.arkui.UIMaterial.state",
+        "value": "enable"
+      }
+    ],
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.CAMERA",
+        "reason": "$string:reason_inline_camera",
+        "usedScene": { "abilities": ["EntryAbility"], "when": "inuse" }
+      },
+      {
+        // ACCELEROMETER（加速度/重力）：内嵌相机识别设备横竖持握方向，修正拍照方向和相机按钮旋转。
+        // normal/system_grant，安装即生效，不弹窗。传感器不可用时相机退回屏幕旋转角。
+        "name": "ohos.permission.ACCELEROMETER"
+      },
+      {
+        // KEEP_BACKGROUND_RUNNING：长时任务必需（普通权限，安装即生效，不弹窗）
+        "name": "ohos.permission.KEEP_BACKGROUND_RUNNING"
+      },
+      {
+        // INTERNET（网络访问）：普通权限，安装后即生效，不会弹窗，用户也看不到。
+        // AI 对话、联网搜索都依赖它
+        "name": "ohos.permission.INTERNET"
+      },
+      {
+        // VIBRATE（震动）：普通权限，装完即生效，不弹窗。
+        // 用途：为轻触、选择、确认及操作结果提供触感反馈；可在设置中统一关闭。
+        "name": "ohos.permission.VIBRATE"
+      },
+      {
+        // MICROPHONE（麦克风）：敏感权限（user_grant），第一次用语音输入时
+        // 系统会弹窗询问用户；用户拒绝后语音功能不可用，其它功能不受影响
+        "name": "ohos.permission.MICROPHONE",
+        // reason：为什么需要麦克风。这一项必须写——应用市场上架审核要求
+        // 每个敏感权限都有用途说明，且要指向字符串资源（用户看到的弹窗文案）
+        "reason": "$string:reason_microphone",
+        // usedScene：使用场景——哪个 ability 用、什么时候用
+        "usedScene": {
+          "abilities": [
+            "EntryAbility"
+          ],
+          "when": "inuse" // inuse = 只在前台使用期间需要（退到后台就不录音）
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/PresetPromptPage",
+    "pages/ImageViewerPage",
+    "pages/ImportConfirmPage"
+  ]
+}

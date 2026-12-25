@@ -1,0 +1,2 @@
+# Obfuscation rules placeholder.
+# 发布 release 包前按需开启混淆（entry/build-profile.json5 -> buildOptionSet）。

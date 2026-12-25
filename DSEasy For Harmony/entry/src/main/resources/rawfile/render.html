@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  文件：render.html —— 公式 / 流程图的「渲染车间」（网页部分）
+  ============================================================
+  【这个文件管什么】
+    鸿蒙 App 里，公式（LaTeX）和流程图（Mermaid）用原生 ArkUI 画不出来，
+    所以交给一个很小的网页容器（ArkWeb）来排版。这个网页只做两件事：
+      1. 收下 ArkTS 传来的「待渲染字符串」；
+      2. 渲染完把「内容高度」回传给 App，让容器高度跟着内容长。
+    唯一调用方：entry/src/main/ets/view/RichBlock.ets（全 App 唯一的 Web 用法）。
+
+  【不懂代码的同学只需要知道】
+    相当于 App 里开了个「小画室」：App 把"画什么"的说明递进去，画室画好，
+    再把"画了多高"报出来。画室本身不做任何业务判断，也不发网络请求。
+
+  【读代码的人先看这里】
+    · KaTeX = 公式排版库，Mermaid = 流程图排版库，两个都从 CDN（公网）加载，
+      位置在 head 里那三行 jsdelivr 外链。
+      ⚠️ 这违反《开发规范》§0.3 第 1 条「必须打进 rawfile、禁止运行时从 CDN 拉取」，
+      属于已知待整改项：离线时公式渲染会失败，首次出图要等网络。
+      修法：把 katex.min.js / katex.min.css / mermaid.min.js 下载到本目录，改成相对路径。
+    · 回传高度走的是 document.title：网页改自己的标题，ArkTS 的 onTitleReceive 就能收到，
+      这是 JS → ArkTS 最省事的一条通道（不需要额外搭 bridge）。
+    · 三处兜底：渲染库挂了就把原始字符串当纯文本显示，绝不白屏。
+  ============================================================
+-->
+<html lang="zh-CN">
+<head>
+<!-- utf-8：告诉浏览器按 UTF-8 理解字符，否则中文会变乱码 -->
+<meta charset="utf-8">
+<!-- viewport：按手机屏宽排版（不加这行，网页会按桌面宽度缩小，字变得很小） -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ↓ 公式库 KaTeX 的样式表：把 \frac、\sqrt 这类命令画成数学符号的样子 -->
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<!-- ↓ 公式库 KaTeX 本体：提供 renderToString（LaTeX 字符串 → 排好版的 HTML） -->
+<script src="vendor/katex/katex.min.js"></script>
+<!-- 流程图库 Mermaid 改为"用到才加载"（2.5MB，公式消息不该等它解析完） -->
+<style>
+  /* 背景透明：让网页露出 App 自己的底色与液态玻璃，而不是一块白板 */
+  html, body { margin: 0; padding: 0; background: transparent; }
+  /* 正文：留 8px 内边距；字号与 App 正文对齐；超宽内容允许横向滚动（不裁切） */
+  body { padding: 8px; font-size: 16px; color: #1F2329; overflow-x: auto; }
+  /* 深色模式：App 把 body 的 class 改成 dark，文字随之变浅（色值与 Theme.ets 深色正文一致） */
+  body.dark { color: #E8EAED; }
+  /* 渲染容器：占满可用宽度 */
+  #c { width: 100%; }
+  /* 块级公式：上下留一点间距，不和相邻文字贴住 */
+  .katex-display { margin: 4px 0; }
+  /* 流程图：背景透明 + 居中，融入 App 主题 */
+  .mermaid { background: transparent; text-align: center; }
+</style>
+</head>
+<body>
+<!-- 所有渲染结果都塞进这一个容器里；每次渲染前会先清空 -->
+<div id="c"></div>
+<script>
+/**
+ * 把「内容实际高度」报给 App。
+ * 为什么延迟 250ms：库画完到浏览器算出最终高度之间有个时间差，立刻读 scrollHeight
+ *   会读到旧值，容器就会矮一截、把内容截掉。
+ * 为什么用 document.title：ArkWeb 有 onTitleReceive 回调，改标题是最省事的回传方式。
+ */
+/**
+ * 超宽公式等比缩小到容器宽度。
+ * 为什么需要：KaTeX 的块级公式不会自动换行，像「3A = 3[矩阵] = [矩阵]」这种
+ * 一行里放两个矩阵的式子，实际宽度可能超过屏幕，直接显示就是右边被裁掉。
+ * 用 zoom 而不是 transform: scale —— zoom 会让布局尺寸一起缩小，
+ * 后面 reportHeight() 读到的 scrollHeight 才是真实高度，容器才不会留一条空白。
+ */
+function fitWidth(c) {
+  try {
+    c.style.zoom = 1;
+    var avail = document.documentElement.clientWidth - 16; // 减掉 body 左右各 8px 内边距
+    var need = c.scrollWidth;
+    if (avail > 0 && need > avail) {
+      // 下限 0.5：再小就真看不清了，宁可让用户横向滚动
+      c.style.zoom = Math.max(0.5, avail / need);
+    }
+  } catch (e) {
+    // 量不到尺寸就算了，保持原样
+  }
+}
+
+function reportHeight() {
+  setTimeout(function () {
+    document.title = String(document.body.scrollHeight);
+  }, 250);
+}
+
+/**
+ * 渲染入口，由 ArkTS 侧 RichBlock.ets 调用。
+ * @param type 'math' = 公式（走 KaTeX）；其它值 = 流程图（走 Mermaid）
+ * @param code 待渲染的原始字符串（LaTeX 源码 / Mermaid 源码）
+ * @param dark 是否深色模式（true 时文字与图表用深色配色）
+ */
+// 按需加载 Mermaid：只注入一次；加载完成回调 true，失败/超时回调 false
+var mermaidLoading = false;
+var mermaidWaiters = [];
+function loadMermaid(cb) {
+  if (typeof mermaid !== 'undefined') { cb(true); return; }
+  mermaidWaiters.push(cb);
+  if (mermaidLoading) { return; }
+  mermaidLoading = true;
+  var s = document.createElement('script');
+  s.src = 'vendor/mermaid.min.js';
+  s.onload = function () { mermaidLoading = false; mermaidWaiters.forEach(function (f) { f(true); }); mermaidWaiters = []; };
+  s.onerror = function () { mermaidLoading = false; mermaidWaiters.forEach(function (f) { f(false); }); mermaidWaiters = []; };
+  document.head.appendChild(s);
+}
+
+function render(type, code, dark) {
+  // 1) 先按深色开关给 body 打上 class，CSS 里的 body.dark 才会生效
+  document.body.className = dark ? 'dark' : '';
+  // 2) 拿到渲染容器（整个页面只有这一个 div）
+  var c = document.getElementById('c');
+  try {
+    if (type === 'math') {
+      // 3) 公式：displayMode=true 表示「块级公式」（单独一行、居中）；
+      //    throwOnError=false 表示语法写错时退化成红字原文而不是抛异常——宁可难看，不可白屏。
+      c.innerHTML = katex.renderToString(code, { displayMode: true, throwOnError: false });
+      fitWidth(c);
+      reportHeight();
+    } else {
+      // 4) 流程图：Mermaid 用到才加载（2.5MB，不能挡住公式/文字的首次显示）
+      loadMermaid(function (ok) {
+        if (!ok || typeof mermaid === 'undefined') {
+          c.innerText = code;
+          reportHeight();
+          return;
+        }
+        // 先定配色（深色用 dark 主题）；startOnLoad=false 表示「由我决定何时画」
+        mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+        c.innerHTML = '';
+        var pre = document.createElement('pre');
+        pre.className = 'mermaid';
+        // 用 textContent 而不是 innerHTML：让源码里的 < > 当普通文字，避免被当成标签解析
+        pre.textContent = code;
+        c.appendChild(pre);
+        // 真正画图，画完报高度；画失败（语法错）就把源码当纯文本显示，同样报高度
+        mermaid.run({ nodes: [pre] }).then(function () { fitWidth(c); reportHeight(); }).catch(function () {
+          c.innerText = code;
+          reportHeight();
+        });
+      });
+    }
+  } catch (e) {
+    // 7) 兜底：渲染库没加载成功（离线、CDN 挂了、被拦截）就走这里，直接显示源码
+    c.innerText = code;
+    reportHeight();
+  }
+}
+</script>
+</body>
+</html>

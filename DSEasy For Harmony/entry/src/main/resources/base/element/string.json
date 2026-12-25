@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "DSEasy 主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "DSEasy 主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "DSEasy"
+    },
+    {
+      "name": "reason_inline_camera",
+      "value": "用于在聊天中预览和拍摄照片，将照片添加到待发消息"
+    },
+    {
+      "name": "reason_microphone",
+      "value": "用于语音输入，把你说的话转成文字发给 AI"
+    }
+  ]
+}

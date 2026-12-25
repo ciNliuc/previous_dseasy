@@ -1,0 +1,44 @@
+// ============================================================
+// 文件：entry/build-profile.json5 —— entry 模块的构建配置
+// ------------------------------------------------------------
+// 给非代码同学：工程根目录那份 build-profile.json5 说「整个 App 怎么打」，
+// 这份补齐 entry 这个模块自己的细节：用哪代应用模型、
+// debug / release 两种模式各自怎么编译。
+// 这里真正常看的只有 release 的混淆开关（见下）。
+// ============================================================
+{
+  // apiType：应用模型。stageMode = Stage 模型（鸿蒙当前推荐的应用模型，
+  // 新项目都用它；老资料里的 faMode 是上一代 FA 模型，本工程没用）
+  "apiType": "stageMode",
+  // buildOption：模块级编译选项。空对象 = 全部用默认值，不需要额外参数
+  "buildOption": {},
+  // buildOptionSet：按构建模式给出不同选项，这里只为 release 写了一条
+  "buildOptionSet": [
+    {
+      "name": "release",
+      // arkOptions：ArkTS 编译器相关的选项
+      "arkOptions": {
+        // obfuscation：代码混淆——把变量名、函数名改成短名，增加反编译难度
+        "obfuscation": {
+          "ruleOptions": {
+            // enable：是否启用混淆。false = 关闭：好处是崩溃日志里能看到
+            // 真实函数名，方便排查；正式上架前可以打开，但要先配好规则文件
+            "enable": false,
+            // files：混淆规则文件（写明哪些名字必须保留）。
+            // enable 为 false 时它不会生效，留着是为了随时能打开
+            "files": [
+              "./obfuscation-rules.txt"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  // targets：构建目标。默认一个 default，与工程根目录 build-profile.json5
+  // 里的 modules[].targets 一一对应
+  "targets": [
+    {
+      "name": "default"
+    }
+  ]
+}

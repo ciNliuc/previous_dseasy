@@ -1,0 +1,33 @@
+// ============================================================
+// 文件：AppScope/app.json5 —— 应用全局信息（叫什么、哪个版本、什么图标）
+// ------------------------------------------------------------
+// 给非代码同学：这是 App 的「身份证 + 门牌」：
+//   bundleName 是身份证号（全机唯一，上架后不能改）；
+//   versionCode 是给机器看的版本号（整数，比大小）；
+//   versionName 是给人看的版本号（0.1.0）；
+//   icon / label 就是桌面上的图标和名字。
+// AppScope 目录下的资源对整个应用生效，各模块都能引用。
+// ============================================================
+{
+  "app": {
+    // bundleName（应用包名，全机唯一，像身份证号）：系统靠它区分不同 App，
+    // 也是上架、推送、分享链接的标识；一旦发布就不要改，改了等于换一个 App
+    "bundleName": "com.dseasy.app",
+    // vendor：开发者 / 厂商名，用于归属标识与展示，不参与安装校验
+    "vendor": "zhixinggui",
+    // versionCode：版本号，必须是整数。应用市场靠它判断「哪个更新」，
+    // 每次发版必须比上一版大（1000000 是本项目自己约定的编码方式）
+    "versionCode": 1000057,
+    // versionName：给人看的版本号，0.1.0 表示还没到正式版；
+    // 机器不拿它比大小，只在设置页 / 应用市场里展示
+    "versionName": "0.1.57",
+    // icon：应用图标，$media:layered_image 表示去资源里取分层图标
+    // （layered image：前景图 + 背景图两层叠成，桌面图标会跟随系统主题变化）
+    "icon": "$media:layered_image",
+    // label：应用名称，$string:app_name 表示不写死文字，而是去字符串资源里取
+    // （当前值是「DSeasy」，这样以后做多语言只改资源文件，不用改代码）
+    "label": "$string:app_name",
+    // 跟随系统字体大小配置（见 resources/base/profile/configuration.json），上限 1.3 倍
+    "configuration": "$profile:configuration"
+  }
+}

@@ -1,0 +1,30 @@
+# 构建产物与工具缓存
+build/
+DSEasy For Harmony/entry/build/
+.hvigor/
+.hvigor-local/
+.cache/
+.gradle/
+.idea/
+.vscode/
+**/node_modules/
+node_modules/
+.DS_Store
+*.iml
+local.properties
+
+# 签名证书与私钥（不要入库）
+DSEasy-Cert/
+*.jks
+*.keystore
+*.p12
+*.p7b
+keystore.properties
+
+# 体积很大的本地验证/市场素材（需要时单独归档）
+verify/
+/DSEasy For Harmony/store_listing/
+/DSEasy For Harmony/assets/
+
+# 本地发布包
+release/

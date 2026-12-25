@@ -1,0 +1,36 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#3155CF"
+    },
+    {
+      "name": "zxg_bg",
+      "value": "#F7F8FA"
+    },
+    {
+      "name": "zxg_primary",
+      "value": "#4D6BFE"
+    },
+    {
+      "name": "zxg_text_primary",
+      "value": "#1F2329"
+    },
+    {
+      "name": "zxg_text_secondary",
+      "value": "#8A8F99"
+    },
+    {
+      "name": "zxg_bubble_user",
+      "value": "#4D6BFE"
+    },
+    {
+      "name": "zxg_bubble_ai",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "zxg_warn",
+      "value": "#E8A13D"
+    }
+  ]
+}

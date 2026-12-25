@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- AGP 9.5 drops the first source instrumentation during test manifest merge. Keep a sacrificial duplicate. -->
+    <instrumentation android:name="com.dseasy.app.ParityCheck" android:targetPackage="com.dseasy.app.debug"/>
+    <instrumentation android:name="com.dseasy.app.ParityCheck" android:targetPackage="com.dseasy.app.debug"/>
+    <instrumentation android:name="com.dseasy.app.SmoothCheck" android:targetPackage="com.dseasy.app.debug"/>
+    <instrumentation android:name="com.dseasy.app.CotCheck" android:targetPackage="com.dseasy.app.debug"/>
+    <instrumentation android:name="com.dseasy.app.ToolMotionCheck" android:targetPackage="com.dseasy.app.debug"/>
+    <instrumentation android:name="com.dseasy.app.GestureCheck" android:targetPackage="com.dseasy.app.debug"/>
+</manifest>

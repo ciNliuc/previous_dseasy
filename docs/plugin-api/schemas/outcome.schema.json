@@ -1,0 +1,25 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"DSEasy mobile invocation outcome 0.1",
+  "type":"object", "additionalProperties":false,
+  "required":["apiVersion","callId","isError","content"],
+  "properties":{
+    "apiVersion":{"const":"0.1"},
+    "callId":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$"},
+    "isError":{"type":"boolean"},
+    "content":{
+      "type":"array","maxItems":1,
+      "items":{"type":"object","additionalProperties":false,"required":["type","text"],
+        "properties":{"type":{"const":"text"},"text":{"type":"string","minLength":1,"maxLength":4096}}}
+    },
+    "value":{"anyOf":[{"type":"string","maxLength":4096},{"type":"boolean"},{"type":"number"},{"type":"null"}]},
+    "error":{"type":"object","additionalProperties":false,"required":["code","message"],
+      "properties":{
+        "code":{"enum":["INVALID_ARGS","UNAVAILABLE","DENIED","CANCELLED","TIMEOUT","OUTPUT_INVALID","INTERNAL"]},
+        "message":{"type":"string","minLength":1,"maxLength":256}
+      }}
+  },
+  "if":{"properties":{"isError":{"const":true}}},
+  "then":{"required":["error"],"not":{"required":["value"]}},
+  "else":{"required":["value"],"not":{"required":["error"]}}
+}

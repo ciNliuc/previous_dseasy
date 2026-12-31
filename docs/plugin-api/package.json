@@ -1,0 +1,22 @@
+{
+  "name": "dseasy-plugin-contract-preview",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node checks/test.cjs && node checks/navigation.cjs",
+    "test:dsh": "node checks/dsh.cjs && node checks/services.cjs",
+    "docs": "node checks/render.cjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "marked": "15.0.12"
+  },
+  "optionalDependencies": {
+    "@deepseek-ai/cordis": "4.0.5",
+    "@deepseek-ai/dsh-tools": "0.2.1-rc.3",
+    "@deepseek-ai/dsh-system-prompt": "0.2.1-rc.3"
+  }
+}

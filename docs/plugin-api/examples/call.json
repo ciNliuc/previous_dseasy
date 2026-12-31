@@ -1,0 +1,7 @@
+{
+  "apiVersion": "0.1",
+  "callId": "call_a",
+  "kind": "tool",
+  "name": "example_count",
+  "arguments": { "text": "你好🌱" }
+}

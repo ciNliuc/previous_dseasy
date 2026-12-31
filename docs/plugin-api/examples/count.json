@@ -1,0 +1,16 @@
+{
+  "apiVersion": "0.1",
+  "name": "org.example.counter",
+  "version": "1.0.0",
+  "displayName": "文本计数",
+  "inject": ["tools"],
+  "permissions": ["tools.register"],
+  "tools": [{
+    "name": "example_count",
+    "description": "计算给定文本的 Unicode 码点数。",
+    "parameters": {
+      "text": { "type": "string", "required": true, "description": "待计数的文本" }
+    },
+    "output": { "schema": { "type": "integer" } }
+  }]
+}

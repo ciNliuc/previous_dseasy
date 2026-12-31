@@ -1,0 +1,14 @@
+{
+  "apiVersion": "0.1",
+  "name": "org.example.images",
+  "version": "1.0.0",
+  "displayName": "搜图",
+  "inject": ["host.image-search.v1"],
+  "permissions": ["ui.present"],
+  "actions": [{
+    "id": "open",
+    "label": "搜图",
+    "icon": "search",
+    "slots": ["sidebar.quick", "composer.more", "welcome.recommend", "chat.orbit"]
+  }]
+}

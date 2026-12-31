@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目结构 | DSEasy 插件文档</title>
+<meta name="description" content="DSEasy 插件开发指南：用一个声明描述功能，把实现留在经过审核的宿主中。">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="assets/dseasy-icon-128.png">
+<script>try{if(localStorage.getItem('dseasy-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<style>
+:root{color-scheme:light;--bg:#fff;--surface:#fff;--surface-muted:#f5f6f7;--border:#e1e5ee;--text:#0f1115;--text-2:#61666b;--primary:#3964fe;--primary-dark:#2f57e9;--primary-light:#5686fe;--brand-50:#edf3fe;--brand-100:#e4edfd;--brand-200:#d3e2ff;--sidebar:#f9fafb;--hover:#f1f3f5;--link-hover:var(--primary-dark);--code-bg:#1e1e1e;--code-fg:#e9ecf2;--code-border:#2c2c2e;--inline-code-bg:rgba(30,41,59,.07);--inline-code-fg:#1b1b1c;--table-head:#f9fafb;--footer-bg:#151517;--footer-fg:#adb2b8;--footer-title:#f9fafb;--shadow:0 12px 32px rgba(15,17,21,.14);--nav-h:100px;--sidebar-w:272px;--container:1320px;--font-base:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif,"Apple Color Emoji","Segoe UI Emoji";--font-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+[data-theme=dark]{color-scheme:dark;--bg:#151517;--surface:#232324;--surface-muted:#2c2c2e;--border:#353638;--text:#e9ecf2;--text-2:#adb2b8;--primary:#679efe;--primary-dark:#5686fe;--primary-light:#86b1fe;--brand-50:rgba(103,158,254,.1);--brand-100:rgba(103,158,254,.16);--brand-200:rgba(103,158,254,.28);--sidebar:#1b1b1c;--hover:#2c2c2e;--link-hover:var(--primary-light);--code-bg:#1e1e1e;--code-fg:#e9ecf2;--code-border:#2c2c2e;--inline-code-bg:hsla(0,0%,100%,.1);--inline-code-fg:#e9ecf2;--table-head:#232324;--footer-bg:#0f1115;--footer-fg:#979da6;--footer-title:#f9fafb;--shadow:0 12px 32px rgba(0,0,0,.5)}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:1rem/1.75 var(--font-base);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word}
+a{color:var(--primary);text-decoration:none;transition:color .15s}
+a:hover{color:var(--link-hover);text-decoration:underline}
+button,input{font:inherit}
+button{color:inherit;background:none;border:0;cursor:pointer}
+img{max-width:100%;height:auto}
+strong,b{font-weight:600}
+::selection{background:var(--brand-200)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.skip-link{position:fixed;left:-9999px;top:0;z-index:999;padding:8px 14px;background:var(--primary);color:#fff;border-radius:0 0 8px 0}
+.skip-link:focus{left:0}
+.announcement{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;padding:8px 48px;background:#3b82f6;color:#fff;font-size:.875rem;line-height:1.6;text-align:center;z-index:90}
+.announcement a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.announcement__close{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;color:#fff;opacity:.9}
+.announcement__close:hover{background:rgba(255,255,255,.15);opacity:1}
+.navbar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border)}
+.navbar__row{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px}
+.navbar__toggle{display:none;align-items:center;justify-content:center;flex:0 0 auto;width:36px;height:36px;border-radius:8px;color:var(--text)}
+.navbar__toggle:hover{background:var(--hover)}
+.navbar__brand{display:flex;align-items:center;gap:8px;min-width:0;color:var(--text);text-decoration:none;flex:0 0 auto}
+.navbar__brand:hover{color:var(--text);text-decoration:none}
+.navbar__logo{display:flex;align-items:center;flex:0 0 auto;color:var(--primary)}
+.navbar__logo img{display:block;width:28px;height:28px;border-radius:7px;object-fit:cover}
+.navbar__title{font-size:1.25rem;font-weight:600;line-height:1.2;letter-spacing:-.01em;white-space:nowrap}
+.navbar__search{position:relative;flex:0 0 13rem;width:13rem;margin-left:24px;transition:width .18s ease,flex-basis .18s ease}
+.navbar__search:focus-within{flex-basis:17rem;width:17rem}
+.navbar__search-input{width:100%;height:34px;padding:0 3.25rem 0 34px;border:1px solid var(--border);border-radius:8px;background:var(--surface-muted);color:var(--text);font-size:.875rem;outline:none;transition:border-color .15s,box-shadow .15s}
+.navbar__search-input::placeholder{color:var(--text-2)}
+.navbar__search-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--brand-100)}
+.navbar__search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-2);pointer-events:none}
+.navbar__search kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;height:20px;padding:0 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text-2);font:11px/1 var(--font-base);pointer-events:none}
+.navbar__search:focus-within kbd{opacity:0}
+.navbar__right{display:flex;align-items:center;gap:4px;margin-left:auto;min-width:0}
+.navbar__link{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 9px;border-radius:6px;color:var(--text-2);font-size:.925rem;font-weight:400;white-space:nowrap}
+.navbar__link:hover,.navbar__link[aria-expanded=true]{background:var(--hover);color:var(--primary);text-decoration:none}
+.navbar__icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:6px;color:var(--text-2)}
+.navbar__icon:hover{background:var(--hover);color:var(--primary)}
+.navbar__search-toggle{display:none}
+.dropdown{position:relative}
+.dropdown__menu{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:200;min-width:220px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}
+.dropdown.is-open .dropdown__menu{display:block}
+.dropdown__menu a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:6px;color:var(--text);font-size:.875rem;text-decoration:none}
+.dropdown__menu a:hover{background:var(--surface-muted);text-decoration:none}
+.dropdown__menu svg{flex:0 0 auto;color:var(--text-2)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:6px;color:var(--text)}
+.theme-toggle:hover{background:var(--hover)}
+.theme-toggle .icon-sun{display:block}
+.theme-toggle .icon-moon{display:none}
+[data-theme=dark] .theme-toggle .icon-sun{display:none}
+[data-theme=dark] .theme-toggle .icon-moon{display:block}
+.search-results{position:absolute;top:calc(100% + 8px);left:0;z-index:210;width:min(480px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+.search-results[hidden]{display:none}
+.search-empty{padding:10px 12px;color:var(--text-2);font-size:.875rem}
+.search-result{display:block;padding:8px 10px;border-radius:7px;color:var(--text);text-decoration:none}
+.search-result:hover,.search-result:focus{background:var(--surface-muted);text-decoration:none}
+.search-result__title{display:block;font-size:.875rem;font-weight:600}
+.search-result__meta{display:block;margin-top:2px;color:var(--text-2);font-size:.75rem;line-height:1.5}
+.search-result mark{background:var(--brand-100);color:var(--primary);border-radius:2px;padding:0 2px}
+.section-tabs{display:flex;align-items:stretch;height:44px;padding:0 16px;overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--border);scrollbar-width:none}
+.section-tabs::-webkit-scrollbar{display:none}
+.section-tab{display:inline-flex;align-items:center;height:44px;padding:0 13px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--text-2);font-size:.875rem;font-weight:500;white-space:nowrap;text-decoration:none}
+.section-tab:hover{color:var(--primary);text-decoration:none}
+.section-tab.is-active{border-bottom-color:var(--primary);color:var(--primary);font-weight:600}
+.page{display:flex;flex:1 0 auto;width:100%;align-items:flex-start}
+.sidebar{position:sticky;top:var(--nav-h);z-index:30;flex:0 0 var(--sidebar-w);width:var(--sidebar-w);height:calc(100vh - var(--nav-h));overflow-y:auto;padding:12px 8px 40px;background:var(--sidebar);border-right:1px solid var(--border)}
+.sidebar__mobile-header{display:none}
+.menu{font-size:.875rem}
+.menu small{display:block;margin:0;padding:16px 12px 6px;color:var(--text);font-size:.8125rem;font-weight:600;letter-spacing:.02em}
+.menu small:first-of-type{display:none}
+.menu a{display:block;margin:2px 0;padding:7px 12px;border-radius:6px;color:var(--text-2);line-height:1.4;text-decoration:none}
+.menu a:hover{background:var(--hover);color:var(--text);text-decoration:none}
+.menu a.is-active{background:var(--brand-100);color:var(--primary);font-weight:500}
+.sidebar-backdrop{display:none}
+.page__content{flex:1 1 auto;min-width:0}
+.doc-grid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:32px;max-width:var(--container);margin:0 auto;padding:8px 32px 64px}
+.doc-main{position:relative;min-width:0}
+.doc-actions{position:absolute;top:10px;right:0;z-index:10;display:flex;align-items:center}
+.doc-actions__buttons{display:flex;align-items:stretch;height:32px;overflow:hidden;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.doc-copy-button,.doc-actions__toggle{display:inline-flex;align-items:center;gap:6px;padding:0 9px;color:var(--text-2);font-size:.75rem;white-space:nowrap}
+.doc-copy-button:hover,.doc-actions__toggle:hover{background:var(--surface-muted);color:var(--text)}
+.doc-actions__toggle{width:31px;padding:0;justify-content:center;border-left:1px solid var(--border)}
+.doc-actions__menu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;min-width:190px;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}
+.doc-actions__menu[hidden]{display:none}
+.doc-actions__menu a{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:6px;color:var(--text);font-size:.8125rem;text-decoration:none}
+.doc-actions__menu a:hover{background:var(--surface-muted);text-decoration:none}
+.doc-actions__status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.toc-toggle{display:none;align-items:center;justify-content:space-between;width:100%;margin:0 0 12px;padding:10px 14px;border-radius:8px;background:var(--brand-50);color:var(--primary);font-size:.875rem;font-weight:500;text-align:left}
+.toc-toggle:hover{background:var(--brand-100)}
+.toc-toggle svg{transition:transform .15s}
+.toc-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.toc-panel{display:none;margin:0 0 16px;padding:6px 0;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.toc-panel.is-open{display:block}
+.toc{position:sticky;top:calc(var(--nav-h) + 16px);align-self:start;max-height:calc(100vh - var(--nav-h) - 32px);overflow-y:auto;padding:0 0 24px;font-size:.8125rem;line-height:1.5}
+.toc-title{margin-bottom:8px;color:var(--text);font-size:.75rem;font-weight:600;letter-spacing:.02em}
+.toc-links{border-left:1px solid var(--border)}
+.toc a{display:block;margin-left:-1px;padding:4px 10px 4px 14px;border-left:2px solid transparent;color:var(--text-2);overflow-wrap:anywhere;text-decoration:none}
+.toc a:hover{color:var(--primary);text-decoration:none}
+.toc a.is-active{border-left-color:var(--primary);color:var(--primary);font-weight:500}
+.toc-panel a{display:block;padding:7px 14px;border-left:2px solid transparent;color:var(--text-2);font-size:.8125rem;text-decoration:none}
+.toc-panel a:hover{color:var(--primary);text-decoration:none}
+.toc-panel a.is-active{border-left-color:var(--primary);color:var(--primary);font-weight:500}
+.doc-body{min-width:0}
+.doc-body section{padding:0 0 3.5rem;scroll-margin-top:calc(var(--nav-h) + 16px)}
+.doc-body section+section{margin-top:1.5rem;padding-top:3rem;border-top:1px solid var(--border)}
+.kicker{display:none}
+h1,h2,h3,h4,h5,h6{color:var(--text);font-weight:600;letter-spacing:-.01em}
+h1{margin:0 0 1.25rem;font-size:1.75rem;line-height:1.4;letter-spacing:-.02em}
+h2{margin:2.75rem 0 1rem;font-size:1.5rem;line-height:1.35;scroll-margin-top:calc(var(--nav-h) + 16px)}
+h3{margin:2rem 0 .75rem;font-size:1.25rem;line-height:1.4}
+h4{margin:1.5rem 0 .5rem;font-size:1.125rem}
+p{margin:0 0 1.1rem}
+ul,ol{margin:0 0 1.1rem;padding-left:2rem}
+li{margin:.25rem 0}
+li>p{margin-top:.5rem}
+blockquote{margin:0 0 1.25rem;padding:0 1rem;border-left:3px solid var(--brand-200);color:var(--text-2)}
+blockquote p:last-child{margin-bottom:0}
+hr{margin:2rem 0;border:0;border-top:1px solid var(--border)}
+.grid{margin:0 0 1.25rem;overflow-x:auto}
+table{width:fit-content;max-width:100%;border-collapse:collapse;font-size:.9375rem;line-height:1.6;text-align:left}
+th,td{padding:.55rem 1rem;border:1px solid var(--border);vertical-align:middle}
+th{background:var(--table-head);color:var(--text-2);font-size:.875rem;font-weight:600}
+td code,th code{word-break:break-word}
+code{padding:2px 5px;border-radius:5px;background:var(--inline-code-bg);color:var(--inline-code-fg);font:.875em/1.6 var(--font-mono)}
+pre{margin:0 0 1.5rem;padding:1rem;overflow:auto;border:1px solid var(--code-border);border-radius:8px;background:var(--code-bg);color:var(--code-fg);font:.875rem/1.65 var(--font-mono);color-scheme:dark}
+pre code{padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit}
+.bar{display:flex;align-items:flex-end;gap:12px;min-height:32px;margin:1.25rem 0 8px;padding:0 2px;border-bottom:1px solid var(--border);color:var(--text-2);font-size:.875rem}
+.bar>span{display:inline-flex;align-items:center;padding:7px 0;margin-bottom:-1px;border-bottom:2px solid var(--primary);color:var(--primary);font-size:.875rem;font-weight:500}
+.bar button{display:inline-flex;align-items:center;gap:5px;margin:0 0 5px auto;padding:3px 7px;border:1px solid var(--border);border-radius:5px;color:var(--text-2);font-size:.75rem;line-height:1.4}
+.bar button:hover{background:var(--surface-muted);color:var(--text)}
+.doc-body .bar + pre{border-top:1px solid var(--code-border)}
+.doc-body a:not(.hash-link){text-decoration:none}
+.doc-body a:not(.hash-link):hover{text-decoration:underline}
+.hash-link{display:inline-block;margin-left:.4rem;color:var(--primary);font-weight:400;opacity:0;user-select:none;text-decoration:none;transition:opacity .15s}
+.hash-link::before{content:"#"}
+h2:hover>.hash-link,.hash-link:focus{opacity:1}
+.pagination-nav{display:flex;gap:16px;margin-top:2.5rem}
+.pagination-nav__link{display:block;flex:1;min-width:0;padding:12px 16px;border:1px solid var(--border);border-radius:8px;color:var(--text-2);text-decoration:none}
+.pagination-nav__link:hover{border-color:var(--primary);text-decoration:none}
+.pagination-nav__link--prev{text-align:left}
+.pagination-nav__link--next{text-align:right}
+.pagination-nav__sublabel{display:block;margin-bottom:4px;color:var(--text-2);font-size:.75rem}
+.pagination-nav__label{display:block;color:var(--primary);font-size:.9375rem;font-weight:500}
+.pagination-nav__link--prev .pagination-nav__label::before{content:"« "}
+.pagination-nav__link--next .pagination-nav__label::after{content:" »"}
+.pagination-nav.is-first .pagination-nav__link{flex:0 0 calc(50% - 8px);margin-left:auto}
+.pagination-nav.is-last .pagination-nav__link{flex:0 0 calc(50% - 8px);margin-right:auto}
+.footer{width:100%;background:var(--footer-bg);color:var(--footer-fg)}
+.footer__inner{display:grid;grid-template-columns:1.05fr 1.05fr 1fr;gap:32px;max-width:var(--container);margin:0 auto;padding:32px 32px 24px}
+.footer__title{margin-bottom:10px;color:var(--footer-title);font-size:.9375rem;font-weight:600}
+.footer ul{list-style:none;margin:0;padding:0}
+.footer li{margin:6px 0}
+.footer a{color:var(--footer-fg);font-size:.875rem;text-decoration:none}
+.footer a:hover{color:#fff;text-decoration:underline}
+.footer__note{margin:0;color:var(--footer-fg);font-size:.875rem;line-height:1.7}
+.footer__bottom a{font-size:.8125rem}
+.footer__bottom{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;max-width:var(--container);margin:0 auto;padding:16px 32px 22px;border-top:1px solid rgba(255,255,255,.1);color:#7d838c;font-size:.8125rem}
+.back-to-top{position:fixed;right:22px;bottom:22px;z-index:80;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text-2);box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .15s,transform .15s,visibility .15s}
+.back-to-top:hover{background:var(--surface-muted);color:var(--primary)}
+.back-to-top.is-visible{opacity:1;visibility:visible;transform:none}
+@media(max-width:1100px){
+  .doc-grid{grid-template-columns:minmax(0,1fr)}
+  .toc{display:none}
+  .toc-toggle{display:flex}
+}
+@media(max-width:996px){
+  .navbar__toggle{display:inline-flex}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:220;width:min(290px,86vw);height:100vh;padding:0 8px 32px;transform:translateX(-105%);transition:transform .2s ease;box-shadow:12px 0 32px rgba(0,0,0,.18);border-right:1px solid var(--border)}
+  body.sidebar-open .sidebar{transform:translateX(0)}
+  body.sidebar-open{overflow:hidden}
+  .sidebar__mobile-header{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 8px;margin-bottom:6px;border-bottom:1px solid var(--border)}
+  .sidebar__mobile-header .navbar__title{font-size:1rem}
+  .sidebar__mobile-header .navbar__logo img{width:24px;height:24px;border-radius:6px}
+  .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:210;background:rgba(15,17,21,.45);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+  body.sidebar-open .sidebar-backdrop{opacity:1;visibility:visible}
+  .page{display:block}
+  .doc-grid{padding:8px 24px 56px}
+  .doc-actions{top:6px}
+}
+@media(max-width:760px){
+  .announcement{padding:8px 40px;font-size:.8125rem}
+  .announcement__close{right:6px;top:8px;transform:none}
+  .navbar__row{gap:6px;padding:0 12px}
+  .navbar__title{font-size:1rem}
+  .navbar__search{display:none;position:absolute;left:12px;right:12px;top:62px;z-index:220;width:auto;margin:0;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+  .navbar__search:focus-within{width:auto}
+  .navbar__search-input{height:40px;padding-right:12px}
+  .navbar__search kbd{display:none}
+  body.search-open .navbar__search{display:block}
+  .navbar__search-toggle{display:inline-flex}
+  .navbar__right .dropdown,.navbar__right .navbar__icon.external,.navbar__right .navbar__link.external{display:none}
+  .section-tabs{padding:0 8px}
+  .section-tab{padding:0 10px}
+  .doc-grid{padding:8px 16px 48px}
+  .doc-actions{position:static;justify-content:flex-end;margin:0 0 8px}
+  .doc-actions__menu{top:100%}
+  h1{font-size:1.5rem}
+  h2{font-size:1.25rem;margin-top:2.25rem}
+  .doc-body section+section{padding-top:2.25rem}
+  .footer__inner{grid-template-columns:1fr;gap:24px;padding:28px 18px 20px}
+  .footer__bottom{padding:14px 18px 20px;text-align:center}
+  .back-to-top{right:14px;bottom:14px}
+}
+@media(max-width:480px){
+  .navbar__right{gap:0}
+  .navbar__title{font-size:.9375rem}
+  .doc-actions__buttons{height:30px}
+}
+@media print{
+  .announcement,.navbar,.sidebar,.sidebar-backdrop,.toc,.toc-toggle,.toc-panel,.doc-actions,.back-to-top,.footer,.search-results,.hash-link,.skip-link{display:none!important}
+  body{display:block;background:#fff;color:#000;font-size:11pt}
+  .page{display:block}
+  .doc-grid{display:block;max-width:none;padding:0}
+  .doc-body section+section{break-before:page}
+  pre{white-space:pre-wrap;border:1px solid #ccc;background:#f5f5f5;color:#000}
+  a{color:#000}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<div class="announcement" id="announcement" role="region" aria-label="公告">
+  <div>DSEasy 插件接口 0.1 开发者预览已发布 · <a href="compatibility.html">查看兼容与验收</a></div>
+  <button type="button" class="announcement__close" id="announcement-close" aria-label="关闭公告">
+    <svg width="14" height="14" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M2.5 2.5l10 10m0-10l-10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </button>
+</div>
+<header class="navbar">
+  <div class="navbar__row">
+    <button type="button" class="navbar__toggle" id="sidebar-toggle" aria-label="打开文档导航" aria-controls="sidebar" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <a class="navbar__brand" href="index.html" aria-label="DSEasy 插件文档">
+      <span class="navbar__logo" aria-hidden="true">
+        <img src="assets/dseasy-icon-256.png" width="28" height="28" alt="">
+      </span>
+      <span class="navbar__title">DSEasy 插件文档</span>
+    </a>
+    <div class="navbar__search" role="search">
+      <svg class="navbar__search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.2" stroke="currentColor" stroke-width="1.5"/><path d="M10.2 10.2L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input id="search-input" class="navbar__search-input" type="search" placeholder="搜索" aria-label="搜索文档" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="search-results">
+      <kbd>⌘ K</kbd>
+      <div id="search-results" class="search-results" role="listbox" hidden></div>
+    </div>
+    <div class="navbar__right">
+      <div class="dropdown" id="resources">
+        <button type="button" class="navbar__link" id="resources-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="resources-menu">更多资源
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="dropdown__menu" id="resources-menu" role="menu">
+          <a role="menuitem" href="https://api-docs.deepseek.com/zh-cn/" target="_blank" rel="noopener noreferrer">DeepSeek API 文档
+            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></svg>
+          </a>
+          <a role="menuitem" href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek 开放平台
+            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></svg>
+          </a>
+          <a role="menuitem" href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener noreferrer">DeepSeek Harness
+            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></svg>
+          </a>
+        </div>
+      </div>
+      <a class="navbar__link external" href="https://api-docs.deepseek.com/zh-cn/" target="_blank" rel="noopener noreferrer" aria-label="打开 DeepSeek API 文档">DeepSeek API
+        <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></svg>
+      </a>
+      <button type="button" class="navbar__icon navbar__search-toggle" id="search-toggle" aria-label="搜索文档" aria-controls="search-input" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.2" stroke="currentColor" stroke-width="1.5"/><path d="M10.2 10.2L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换到深色模式" title="切换主题">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="section-tabs" aria-label="文档分类">
+    <a class="section-tab is-active" href="index.html" data-group="start" aria-current="page">快速开始</a>
+    <a class="section-tab" href="manifest.html" data-group="ref">接口参考</a>
+    <a class="section-tab" href="deepseek.html" data-group="ship">集成与发布</a>
+    <a class="section-tab" href="compatibility.html" data-group="accept">验收</a>
+  </nav>
+</header>
+<div class="page">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__mobile-header">
+      <span class="navbar__brand">
+        <span class="navbar__logo" aria-hidden="true"><img src="assets/dseasy-icon-256.png" width="24" height="24" alt=""></span>
+        <span class="navbar__title">DSEasy 插件文档</span>
+      </span>
+      <button type="button" class="navbar__icon" id="sidebar-close" aria-label="关闭文档导航">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <nav class="menu" aria-label="开发指南"><small>开始</small><a href="index.html" data-doc="README">首次接入</a><a href="architecture.html" data-doc="architecture" class="is-active" aria-current="page">项目结构</a><small>接口参考</small><a href="manifest.html" data-doc="manifest">清单与界面</a><a href="runtime.html" data-doc="runtime">上下文与生命周期</a><a href="calls.html" data-doc="calls">调用与错误</a><small>集成与发布</small><a href="deepseek.html" data-doc="deepseek">DeepSeek API 适配</a><a href="compatibility.html" data-doc="compatibility">兼容与验收</a></nav>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="page__content">
+    <div class="doc-grid">
+      <main class="doc-main" id="main-content">
+        <button type="button" class="toc-toggle" id="toc-toggle" aria-expanded="false" aria-controls="toc-panel">本页目录
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="toc-panel" id="toc-panel"></div>
+        <div class="doc-actions">
+          <div class="doc-actions__buttons">
+            <button type="button" class="doc-copy-button" id="copy-md" title="复制当前页的 Markdown">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12z"/></svg>
+              <span>复制 Markdown</span>
+            </button>
+            <button type="button" class="doc-actions__toggle" id="actions-toggle" aria-label="更多 Markdown 操作" aria-expanded="false" aria-haspopup="menu" aria-controls="actions-menu">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="doc-actions__menu" id="actions-menu" role="menu" hidden>
+            <a role="menuitem" id="open-md" href="README.md" target="_blank" rel="noopener noreferrer">打开 Markdown
+              <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></svg>
+            </a>
+          </div>
+          <span class="doc-actions__status" id="actions-status" role="status"></span>
+        </div>
+        <div class="doc-body" id="doc-body"><section id="architecture"><div class="kicker">DSEasy &nbsp; / &nbsp; 项目结构</div><h1>项目结构</h1>
+<p>手机端将 Cordis 的依赖管理、作用域和资源回收实现为原生接口。插件通过契约协作，页面只负责交互。参考 <a rel="noreferrer" href="https://deepseek-harness.github.io/deepseek-harness/develop/practice/">DSH 的三种能力角色</a>。</p>
+<h2 id="architecture-1">能力如何分层</h2>
+<div class="bar"><span>text</span><button type="button">复制</button></div><pre><code>原生页面 ── 视图状态与用户意图 ──→ 动作调度器 ──┐
+                                                ├→ 策略检查 → 服务接口 ← 原生提供者
+模型适配器 ── 已解析的工具调用 ──→ 工具调度器 ──┘
+                     ↑
+           宿主装配、上下文和生命周期
+</code></pre>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>负责</th>
+<th>禁止依赖</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>contracts</td>
+<td>插件声明、动作与工具类型、版本化服务接口、错误码</td>
+<td>页面、数据库、HTTP 和厂商 SDK</td>
+</tr>
+<tr>
+<td>runtime</td>
+<td>按作用域解析依赖、注册和撤销、取消、授权、分派</td>
+<td>具体页面、特定插件、模型报文</td>
+</tr>
+<tr>
+<td>providers</td>
+<td>实现文件、网络、存储或设备能力，适配具体 SDK</td>
+<td>消费方、视图实现</td>
+</tr>
+<tr>
+<td>plugins</td>
+<td>消费声明过的服务，注册动作、工具或服务</td>
+<td>其他插件的实现、私有库表、全局单例</td>
+</tr>
+<tr>
+<td>adapters</td>
+<td>在供应商报文和运行时调用之间做转换</td>
+<td>页面、具体功能插件</td>
+</tr>
+<tr>
+<td>presentation</td>
+<td>原生界面、布局约束、插槽渲染、系统授权对话框</td>
+<td>密钥、原始 HTTP、工具实现</td>
+</tr>
+<tr>
+<td>bootstrap</td>
+<td>选择提供者、装配可信目录、连接页面和应用生命周期</td>
+<td>业务规则与长期数据格式</td>
+</tr>
+</tbody></table></div>
+<p>一个能力可以先在同一工程里用三个文件实现。以搜图为例，服务接口定义打开请求，原生提供者负责把请求交给导航层，界面动作消费该接口。测试时替换提供者即可，不需要启动相机或真正发起检索。只有实现确实要独立替换时再拆包。</p>
+<h2 id="architecture-2">仓库布局</h2>
+<p>下列为建议落点。已有工程原地扩展，两个平台共用规范、标识和测试向量。发布文档目录可独立复制。</p>
+<div class="bar"><span>text</span><button type="button">复制</button></div><pre><code>docs/plugin-api/
+  schemas/                 公开 JSON Schema
+  examples/                合成请求、结果和桌面参考
+  checks/                  开发机校验与文档构建
+DSEasy For Harmony/entry/src/main/ets/
+  model/plugin/            数据类型
+  service/plugin/          服务接口、运行时、策略、原生适配
+  service/plugins/&lt;id&gt;/    插件实现
+  view/                    插槽与原生组件
+  pages/                   注入导航回调、组装界面
+  entryability/            应用生命周期
+DSEasy For Android/app/src/main/java/com/dseasy/app/
+  plugin/contract/         类型与服务接口
+  plugin/runtime/          生命周期与策略
+  plugin/provider/         平台适配
+  plugins/&lt;id&gt;/            插件实现
+  ui/                      原生视图与导航
+</code></pre>
+<p>鸿蒙保持 <code>pages → service → model</code> 与 <code>pages → view → common</code>。页面注入窄接口，服务只发出类型化意图，禁止导入 pages 或 view。Android 的 Activity 负责装配与系统结果回传，长生命周期注册表不得强引用 Activity。两端均禁止把每次模型增量绑定到全量插件解析。</p>
+<h2 id="architecture-3">运行时与后端的边界</h2>
+<p>首版的插件调度、可用性判断、用户授权和界面编排都在设备内完成。应用离线时仍能加载目录、调整入口和运行纯计算工具。依赖联网的操作由提供者报告不可用，不能阻塞整个运行时。</p>
+<p>后续接入独立 DSH 服务时，把远端调用放在特定服务的提供者内。该提供者只传经授权的最小参数，在本地维护调用关联和取消状态。远端返回值按外部输入校验，不能授予设备权限。远端安装的工具不会自动出现在手机。跨进程身份、传输、重连和会话同步需另行定义，禁止将本地 Context、对象引用或用户手势序列化到网络。</p>
+<h2 id="architecture-4">一个插件的提交单元</h2>
+<div class="bar"><span>text</span><button type="button">复制</button></div><pre><code>&lt;module&gt;/
+  plugin.json              声明和稳定 ID
+  contracts/               必要时定义新服务接口和版本
+  implementation/          随包构建的处理器
+  tests/                   成功、拒绝、取消、停用和升级样例
+  README.md                数据用途、依赖、授权、降级及维护者
+</code></pre>
+<p>实际仓库可按语言分散存放，通过构建目录关联。每个发布目标只选一个实现，构建时核对声明与代码注册的动作、工具、服务是否一一匹配。原生处理器缺失时显示不可用。运行时只激活构建时允许的实现。</p>
+<h2 id="architecture-5">给宿主实现者的接口边界</h2>
+<p>以下为语言无关的伪签名。平台可用明确的原生类型实现，禁止以未校验的反射或字符串脚本分派。</p>
+<div class="bar"><span>text</span><button type="button">复制</button></div><pre><code>Plugin.apply(ctx, config)                   → 完成或失败
+Context.service(key)                       → 已注入的窄服务
+Context.actions.register(id, handler)       → disposer
+Context.tools.register(definition)          → disposer
+Context.provide(key, implementation)        → disposer
+Context.effect(startReturningCleanup)       → disposer
+Context.on(event, listener)                 → disposer
+Host.invoke(call, trustedContext, signal)   → 异步 Outcome
+Host.dispose(instance)                      → 异步完成
+</code></pre>
+<p><code>Context</code> 由宿主按插件实例提供，注册自动归属当前实例。<code>config</code> 是宿主验证后的只读插件配置，0.1 未声明专用配置时为空。<code>Host</code> 接口仅供装配层调用。<code>trustedContext</code> 携带宿主认定的来源、授权、会话与任务引用。详见<a href="runtime.html">生命周期</a>。</p>
+<h2 id="architecture-6">如何写一个可替换的服务</h2>
+<p>服务名表示能力，提供者名称表示实现。宿主负责把稳定服务名绑定到目标平台的一个实现。替换同一个服务的原生实现时保持公开声明与版本不变，禁止第三方冒用服务名。在<a href="checks/services.cjs">桌面参考测试</a>中，消费方只注入 demoCatalog。第一份实现退出，消费方清理资源，第二份就绪后消费方重新运行。该测试使用上游服务命名方式。</p>
+<p>以移动端示例服务为例，接口说明与处理器一起评审。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>host.image-search.v1</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>责任与输入</td>
+<td>打开独立搜图页。无公开参数，宿主绑定当前动作、一次性手势和导航上下文</td>
+</tr>
+<tr>
+<td>返回与取消</td>
+<td>原生页面确认打开后返回空值。打开前取消则不导航，已打开后交给用户控制</td>
+</tr>
+<tr>
+<td>线程与并发</td>
+<td>页面操作通过主线程调度，执行前重验手势和目标。相同调用不重复开页</td>
+</tr>
+<tr>
+<td>权限与数据</td>
+<td>只接受用户动作，不读取会话，不自动上传。后续选图另行授权</td>
+</tr>
+<tr>
+<td>故障与恢复</td>
+<td>路由缺失返回 UNAVAILABLE，授权失效返回 DENIED。保留原会话草稿</td>
+</tr>
+<tr>
+<td>版本</td>
+<td>若需接收图片或自动查询，另立服务与授权契约，不扩张现有 open 的含义</td>
+</tr>
+</tbody></table></div>
+<p>新增模块时，接口文件只声明参数、返回值和错误。实现文件只处理本模块职责。禁止用一个全局管理器同时持有 Activity、会话、网络和插件配置。公共方法须记录执行线程、所有权、取消时点、幂等性和隐私边界。新依赖需写明为什么现有服务不能满足，并补替换实现的测试。</p>
+<h2 id="architecture-7">数据所有权与演进</h2>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>数据</th>
+<th>所有者</th>
+<th>允许跨边界的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可信目录</td>
+<td>构建系统</td>
+<td>声明与匹配的原生处理器 ID</td>
+</tr>
+<tr>
+<td>用户编排</td>
+<td>宿主</td>
+<td>区域顺序、隐藏和启用状态，按版本保存</td>
+</tr>
+<tr>
+<td>插件私有配置</td>
+<td>单个插件</td>
+<td>只读快照，迁移在独立副本上进行</td>
+</tr>
+<tr>
+<td>会话与任务</td>
+<td>会话服务</td>
+<td>不透明引用，仅在原作用域解析</td>
+</tr>
+<tr>
+<td>模型凭据和授权</td>
+<td>宿主</td>
+<td>最小权限服务句柄，不能导出原值</td>
+</tr>
+<tr>
+<td>Agent 实验</td>
+<td>实验模块</td>
+<td>经版本化接口投影的最小结果</td>
+</tr>
+</tbody></table></div>
+<p>界面设置、插件配置和会话数据分别迁移。保留旧值，迁移成功后原子切换，失败回到上个可读版本。停用只收回运行能力，删除数据需要单独操作。跨设备恢复禁用旧授权，丢失引用显示不可用。</p>
+<h2 id="architecture-8">增量实施</h2>
+<ol>
+<li>为旧配置、模型请求和两端默认界面建立回归样例。先隔离界面启用与提示词，再接入声明。</li>
+<li>实现纯解析器和内存注册表，用假提供者跑通一个动作的跨区调用、停用与恢复。</li>
+<li>绑定原生搜图页面。单独接入无副作用计数工具，验证授权和取消。保持未启用工具的模型请求不变。</li>
+<li>证明一个服务可替换、两个会话互不干扰、失败可恢复后，再推广到其他模块。复杂 Agent 结构使用独立实验版本。</li>
+</ol>
+<nav class="pagination-nav" aria-label="文档翻页"><a class="pagination-nav__link pagination-nav__link--prev" href="index.html"><span class="pagination-nav__sublabel">上一页</span><span class="pagination-nav__label">DSEasy 插件开发指南</span></a><a class="pagination-nav__link pagination-nav__link--next" href="manifest.html"><span class="pagination-nav__sublabel">下一页</span><span class="pagination-nav__label">清单与界面</span></a></nav></section></div>
+      </main>
+      <aside class="toc" aria-label="本页目录">
+        <div class="toc-title">本页目录</div>
+        <div class="toc-links" id="toc-links"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+<footer class="footer">
+  <div class="footer__inner">
+    <div>
+      <div class="footer__title">文档</div>
+      <ul>
+        <li><a href="index.html">首次接入</a></li>
+        <li><a href="architecture.html">项目结构</a></li>
+        <li><a href="manifest.html">清单与界面</a></li>
+        <li><a href="calls.html">调用与错误</a></li>
+        <li><a href="compatibility.html">兼容与验收</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer__title">相关资源</div>
+      <ul>
+        <li><a href="https://api-docs.deepseek.com/zh-cn/" target="_blank" rel="noopener noreferrer">DeepSeek API 文档 ↗</a></li>
+        <li><a href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek 开放平台 ↗</a></li>
+        <li><a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener noreferrer">DeepSeek Harness ↗</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer__title">关于</div>
+      <p class="footer__note">DSEasy 插件接口 0.1 开发者预览。<br>面向插件作者、原生客户端和运行时开发者。</p>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <span>Copyright © 2026 DSEasy · 由 DeepSeek 驱动</span>
+    <a href="https://github.com/ciNliuc/previous_dseasy" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
+</footer>
+<button type="button" class="back-to-top" id="back-to-top" aria-label="回到顶部">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<script src="search-index.js"></script>
+<script>
+(() => {
+  const root = document.documentElement
+  const body = document.body
+  const sections = [...document.querySelectorAll('#doc-body section')]
+  const navLinks = [...document.querySelectorAll('.sidebar .menu a')]
+  const tabs = [...document.querySelectorAll('.section-tab')]
+  const tocLinks = document.getElementById('toc-links')
+  const tocPanel = document.getElementById('toc-panel')
+  const tocToggle = document.getElementById('toc-toggle')
+  const openMd = document.getElementById('open-md')
+  const copyMd = document.getElementById('copy-md')
+  const actionsToggle = document.getElementById('actions-toggle')
+  const actionsMenu = document.getElementById('actions-menu')
+  const actionsStatus = document.getElementById('actions-status')
+  const searchWrap = document.querySelector('.navbar__search')
+  const searchInput = document.getElementById('search-input')
+  const searchResults = document.getElementById('search-results')
+  const searchToggle = document.getElementById('search-toggle')
+  const sidebar = document.getElementById('sidebar')
+  const sidebarToggle = document.getElementById('sidebar-toggle')
+  const sidebarClose = document.getElementById('sidebar-close')
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop')
+  const dropdown = document.getElementById('resources')
+  const dropdownToggle = document.getElementById('resources-toggle')
+  const themeToggle = document.getElementById('theme-toggle')
+  const backTop = document.getElementById('back-to-top')
+  const announcement = document.getElementById('announcement')
+  const announcementClose = document.getElementById('announcement-close')
+  const groupOf = {README:'start', architecture:'start', manifest:'ref', runtime:'ref', calls:'ref', deepseek:'ship', compatibility:'accept'}
+  const copyIcon = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12z"/></svg>'
+  let currentSection = sections[0]
+  let pending = false
+  let activeHeading = null
+  let searchIndex = []
+
+  function textOf(el) {
+    if (!el) return ''
+    return el.textContent.replace(/\s+/g, ' ').trim()
+  }
+
+  function setTheme(theme) {
+    root.dataset.theme = theme
+    try { localStorage.setItem('dseasy-theme', theme) } catch (e) {}
+    themeToggle.setAttribute('aria-label', theme === 'dark' ? '切换到浅色模式' : '切换到深色模式')
+    themeToggle.setAttribute('title', theme === 'dark' ? '切换到浅色模式' : '切换到深色模式')
+  }
+
+  function closeSearch() {
+    searchResults.hidden = true
+    searchInput.setAttribute('aria-expanded', 'false')
+    searchToggle.setAttribute('aria-expanded', 'false')
+    body.classList.remove('search-open')
+    searchInput.blur()
+  }
+
+  function closeDesktopSearch() {
+    searchResults.hidden = true
+    searchInput.setAttribute('aria-expanded', 'false')
+  }
+
+  function closeDropdown() {
+    dropdown.classList.remove('is-open')
+    dropdownToggle.setAttribute('aria-expanded', 'false')
+  }
+
+  function closeActions() {
+    actionsMenu.hidden = true
+    actionsToggle.setAttribute('aria-expanded', 'false')
+  }
+
+  function closeSidebar() {
+    body.classList.remove('sidebar-open')
+    sidebarToggle.setAttribute('aria-expanded', 'false')
+  }
+
+  function openSidebar() {
+    body.classList.add('sidebar-open')
+    sidebarToggle.setAttribute('aria-expanded', 'true')
+  }
+
+  function setActiveSection(section) {
+    if (!section) return
+    currentSection = section
+    navLinks.forEach(a => {
+      const isActive = a.dataset.doc === section.id || a.getAttribute('href') === '#' + section.id
+      a.classList.toggle('is-active', isActive)
+      if (isActive) a.setAttribute('aria-current', 'page')
+      else a.removeAttribute('aria-current')
+    })
+    tabs.forEach(a => {
+      const isActive = a.dataset.group === groupOf[section.id]
+      a.classList.toggle('is-active', isActive)
+      if (isActive) a.setAttribute('aria-current', 'page')
+      else a.removeAttribute('aria-current')
+    })
+    openMd.setAttribute('href', section.id + '.md')
+    tocLinks.innerHTML = ''
+    tocPanel.innerHTML = ''
+    const headings = [...section.querySelectorAll('h2')]
+    for (const h of headings) {
+      const title = textOf(h)
+      const link = document.createElement('a')
+      link.href = '#' + h.id
+      link.textContent = title
+      tocLinks.append(link)
+      const mobileLink = document.createElement('a')
+      mobileLink.href = '#' + h.id
+      mobileLink.textContent = title
+      tocPanel.append(mobileLink)
+    }
+    activeHeading = null
+    updateToc()
+  }
+
+  function updateToc() {
+    if (!currentSection) return
+    const headings = [...currentSection.querySelectorAll('h2')]
+    let here = null
+    for (const h of headings) {
+      if (h.getBoundingClientRect().top <= 150) here = h
+    }
+    if (here === activeHeading) return
+    activeHeading = here
+    const id = here ? '#' + here.id : ''
+    for (const a of [...tocLinks.querySelectorAll('a'), ...tocPanel.querySelectorAll('a')]) {
+      a.classList.toggle('is-active', a.getAttribute('href') === id)
+    }
+  }
+
+  function activeSection() {
+    let found = sections[0]
+    for (const s of sections) {
+      if (s.getBoundingClientRect().top <= 130) found = s
+    }
+    return found
+  }
+
+  function refresh() {
+    pending = false
+    const section = activeSection()
+    if (section && section !== currentSection) setActiveSection(section)
+    updateToc()
+    backTop.classList.toggle('is-visible', scrollY > 520)
+  }
+
+  function scheduleRefresh() {
+    if (!pending) {
+      pending = true
+      requestAnimationFrame(refresh)
+    }
+  }
+
+  function ensureHeadings() {
+    for (const h2 of document.querySelectorAll('#doc-body h2')) {
+      if (!h2.id || h2.querySelector('.hash-link')) continue
+      const a = document.createElement('a')
+      a.className = 'hash-link'
+      a.href = '#' + h2.id
+      a.setAttribute('aria-label', textOf(h2) + '的直接链接')
+      a.title = textOf(h2) + '的直接链接'
+      h2.append(a)
+    }
+  }
+
+  function buildSearchIndex() {
+    if (Array.isArray(window.DSEASY_SEARCH_INDEX)) {
+      searchIndex = window.DSEASY_SEARCH_INDEX
+      return
+    }
+    searchIndex = []
+    for (const section of sections) {
+      const sectionTitle = textOf(section.querySelector('h1')) || section.id
+      const intro = []
+      for (const el of section.children) {
+        if (el.tagName === 'H2') break
+        if (!el.matches('.kicker, .bar, .pagination-nav, pre')) intro.push(textOf(el))
+      }
+      searchIndex.push({id: section.id, title: sectionTitle, parent: '开始', text: intro.join(' ')})
+      for (const h2 of section.querySelectorAll('h2')) {
+        const parts = []
+        let node = h2.nextElementSibling
+        while (node && node.tagName !== 'H2') {
+          if (!node.matches('.bar, .kicker, .pagination-nav, pre')) parts.push(textOf(node))
+          node = node.nextElementSibling
+        }
+        searchIndex.push({id: h2.id, title: textOf(h2), parent: sectionTitle, text: parts.join(' ')})
+      }
+    }
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+  }
+
+  function highlight(text, query) {
+    const safe = text || ''
+    if (!query) return escapeHtml(safe)
+    const lower = safe.toLowerCase()
+    const q = query.toLowerCase()
+    const index = lower.indexOf(q)
+    if (index < 0) return escapeHtml(safe)
+    return escapeHtml(safe.slice(0, index)) + '<mark>' + escapeHtml(safe.slice(index, index + q.length)) + '</mark>' + escapeHtml(safe.slice(index + q.length))
+  }
+
+  function snippetFor(text, query) {
+    const clean = text.replace(/\s+/g, ' ').trim()
+    if (!query) return clean.slice(0, 110)
+    const lower = clean.toLowerCase()
+    const q = query.toLowerCase()
+    const index = lower.indexOf(q)
+    if (index < 0) return clean.slice(0, 110)
+    const start = Math.max(0, index - 36)
+    const end = Math.min(clean.length, index + q.length + 70)
+    return (start > 0 ? '…' : '') + clean.slice(start, end) + (end < clean.length ? '…' : '')
+  }
+
+  function openSearch() {
+    body.classList.add('search-open')
+    searchToggle.setAttribute('aria-expanded', 'true')
+    if (!searchInput.value.trim()) {
+      searchResults.innerHTML = '<div class="search-empty">输入关键词搜索文档</div>'
+      searchResults.hidden = false
+    }
+    searchInput.setAttribute('aria-expanded', 'true')
+    searchInput.focus()
+  }
+
+  function showSearch(query) {
+    const q = query.trim()
+    searchInput.setAttribute('aria-expanded', 'true')
+    if (!q) {
+      searchResults.innerHTML = '<div class="search-empty">输入关键词搜索文档</div>'
+      searchResults.hidden = false
+      return
+    }
+    const lower = q.toLowerCase()
+    const matches = searchIndex
+      .map((item, order) => {
+        const titleHit = item.title.toLowerCase().includes(lower)
+        const textHit = (item.text || '').toLowerCase().includes(lower)
+        if (!titleHit && !textHit) return null
+        return {item, order, score: titleHit ? 0 : 1}
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.score - b.score || a.order - b.order)
+      .slice(0, 8)
+    if (!matches.length) {
+      searchResults.innerHTML = '<div class="search-empty">没有找到相关文档</div>'
+      searchResults.hidden = false
+      return
+    }
+    searchResults.innerHTML = matches.map(({item}) => {
+      const meta = item.parent ? '<span class="search-result__meta">' + escapeHtml(item.parent) + ' · ' + highlight(snippetFor(item.text, q), q) + '</span>' : ''
+      const href = item.file ? item.file + (item.id ? '#' + item.id : '') : '#' + item.id
+      return '<a class="search-result" href="' + href + '"><span class="search-result__title">' + highlight(item.title, q) + '</span>' + meta + '</a>'
+    }).join('')
+    searchResults.hidden = false
+  }
+
+  function closeAllPanels() {
+    closeDropdown()
+    closeActions()
+    closeSearch()
+  }
+
+  function blockMarkdown(nodes) {
+    return nodes
+      .filter(node => node.nodeType === 1)
+      .map(node => blockMarkdownNode(node))
+      .filter(Boolean)
+      .join('\n\n')
+      .trim()
+  }
+
+  function blockMarkdownNode(node) {
+    const tag = node.tagName.toLowerCase()
+    if (node.matches('.kicker, .bar, .pagination-nav, .hash-link')) return ''
+    if (node.classList.contains('grid')) {
+      const table = node.querySelector('table')
+      return table ? tableMarkdown(table) : ''
+    }
+    if (tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'h4' || tag === 'h5' || tag === 'h6') {
+      return '#'.repeat(Number(tag[1])) + ' ' + inlineMarkdownChildren(node).trim()
+    }
+    if (tag === 'p') return inlineMarkdownChildren(node).trim()
+    if (tag === 'blockquote') {
+      const content = blockMarkdown([...node.children]) || inlineMarkdownChildren(node).trim()
+      return content.split('\n').map(line => '> ' + line).join('\n')
+    }
+    if (tag === 'pre') {
+      const code = node.querySelector('code')
+      const prev = node.previousElementSibling
+      const lang = prev && prev.classList.contains('bar') ? textOf(prev.querySelector('span')) : ''
+      const txt = (code ? code.textContent : node.textContent).replace(/\s+$/, '')
+      return '```' + lang + '\n' + txt + '\n```'
+    }
+    if (tag === 'table') return tableMarkdown(node)
+    if (tag === 'hr') return '---'
+    if (tag === 'ul' || tag === 'ol') return listMarkdown(node)
+    return blockMarkdown([...node.children]) || inlineMarkdownChildren(node).trim()
+  }
+
+  function listMarkdown(list) {
+    const ordered = list.tagName.toLowerCase() === 'ol'
+    return [...list.children].filter(li => li.tagName === 'LI').map((li, index) => {
+      const nested = [...li.children].filter(child => child.tagName === 'UL' || child.tagName === 'OL')
+      const contentParts = [...li.childNodes].filter(child => !(child.nodeType === 1 && (child.tagName === 'UL' || child.tagName === 'OL'))).map(child => child.nodeType === 1 ? blockMarkdown([child]) : child.textContent).join(' ').replace(/\s+/g, ' ').trim()
+      const prefix = ordered ? (index + 1) + '. ' : '- '
+      const nestedText = nested.map(n => '\n' + listMarkdown(n).split('\n').map(line => '  ' + line).join('\n')).join('')
+      return prefix + contentParts + nestedText
+    }).join('\n')
+  }
+
+  function tableMarkdown(table) {
+    const rows = [...table.querySelectorAll('tr')].map(tr => [...tr.children].map(cell => inlineMarkdownChildren(cell).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim()))
+    if (!rows.length) return ''
+    const [head, ...rest] = rows
+    return '| ' + head.join(' | ') + ' |\n| ' + head.map(() => '---').join(' | ') + ' |' + rest.map(row => '\n| ' + row.join(' | ') + ' |').join('')
+  }
+
+  function inlineMarkdownChildren(node) {
+    return [...node.childNodes].map(inlineMarkdownNode).join('')
+  }
+
+  function inlineMarkdownNode(node) {
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ')
+    if (node.nodeType !== 1) return ''
+    const tag = node.tagName.toLowerCase()
+    if (node.classList.contains('hash-link')) return ''
+    if (tag === 'code') return '`' + node.textContent + '`'
+    if (tag === 'strong' || tag === 'b') return '**' + inlineMarkdownChildren(node) + '**'
+    if (tag === 'em' || tag === 'i') return '*' + inlineMarkdownChildren(node) + '*'
+    if (tag === 'a') {
+      const href = node.getAttribute('href') || ''
+      const label = inlineMarkdownChildren(node).trim() || href
+      return '[' + label + '](' + href + ')'
+    }
+    if (tag === 'br') return '  \n'
+    if (tag === 'sup') return '<sup>' + inlineMarkdownChildren(node) + '</sup>'
+    return inlineMarkdownChildren(node)
+  }
+
+  function sectionMarkdown(section) {
+    return blockMarkdown([...section.children])
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch (e) {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.setAttribute('readonly', '')
+      ta.style.position = 'fixed'
+      ta.style.top = '-1000px'
+      ta.style.opacity = '0'
+      document.body.append(ta)
+      ta.select()
+      let ok = false
+      try { ok = document.execCommand('copy') } catch (e2) {}
+      ta.remove()
+      return ok
+    }
+  }
+
+  function setActionStatus(text) {
+    actionsStatus.textContent = text
+  }
+
+  function enhanceCodeBlocks() {
+    for (const button of document.querySelectorAll('.bar button')) {
+      if (button.dataset.enhanced) continue
+      button.dataset.enhanced = '1'
+      const label = textOf(button) || '复制'
+      button.innerHTML = copyIcon + '<span>' + label + '</span>'
+      button.setAttribute('aria-label', '复制代码')
+      button.addEventListener('click', async () => {
+        const pre = button.closest('.bar')?.nextElementSibling
+        if (!pre) return
+        const ok = await copyText(pre.textContent)
+        const span = button.querySelector('span')
+        if (span) span.textContent = ok ? '已复制' : '复制失败'
+        setTimeout(() => { if (span) span.textContent = label }, 1600)
+      })
+    }
+  }
+
+  themeToggle.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'))
+  sidebarToggle.addEventListener('click', openSidebar)
+  sidebarClose.addEventListener('click', closeSidebar)
+  sidebarBackdrop.addEventListener('click', closeSidebar)
+  sidebar.addEventListener('click', event => { if (event.target.closest('a')) closeSidebar() })
+  tocToggle.addEventListener('click', () => {
+    const open = tocPanel.classList.toggle('is-open')
+    tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+  })
+  tocPanel.addEventListener('click', event => { if (event.target.closest('a')) {
+    tocPanel.classList.remove('is-open')
+    tocToggle.setAttribute('aria-expanded', 'false')
+  } })
+  dropdownToggle.addEventListener('click', () => {
+    const open = dropdown.classList.toggle('is-open')
+    dropdownToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+  })
+  actionsToggle.addEventListener('click', () => {
+    const open = actionsMenu.hidden
+    actionsMenu.hidden = !open
+    actionsToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+  })
+  copyMd.addEventListener('click', async () => {
+    const ok = await copyText(sectionMarkdown(currentSection))
+    const label = copyMd.querySelector('span')
+    const original = label ? label.textContent : '复制 Markdown'
+    if (label) label.textContent = ok ? '已复制' : '复制失败'
+    setActionStatus(ok ? '已复制 Markdown' : '复制失败')
+    setTimeout(() => { if (label) label.textContent = original }, 1600)
+  })
+  openMd.addEventListener('click', () => { closeActions() })
+  searchInput.addEventListener('focus', () => {
+    searchInput.setAttribute('aria-expanded', 'true')
+    if (!searchInput.value.trim()) showSearch('')
+  })
+  searchInput.addEventListener('input', () => showSearch(searchInput.value))
+  searchInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeSearch()
+    if (event.key === 'Enter') {
+      const first = searchResults.querySelector('.search-result')
+      if (first) {
+        event.preventDefault()
+        location.hash = first.getAttribute('href')
+        closeSearch()
+      }
+    }
+  })
+  searchToggle.addEventListener('click', () => {
+    if (body.classList.contains('search-open')) closeSearch()
+    else openSearch()
+  })
+  searchResults.addEventListener('click', event => {
+    if (event.target.closest('a')) closeSearch()
+  })
+  announcementClose.addEventListener('click', () => {
+    try { localStorage.setItem('dseasy-announcement', 'dismissed') } catch (e) {}
+    announcement.remove()
+  })
+  backTop.addEventListener('click', () => scrollTo({top: 0, behavior: 'smooth'}))
+  document.addEventListener('click', event => {
+    if (!dropdown.contains(event.target)) closeDropdown()
+    if (!actionsMenu.hidden && !event.target.closest('.doc-actions')) closeActions()
+    if (!searchWrap.contains(event.target) && event.target !== searchToggle) {
+      if (body.classList.contains('search-open')) closeSearch()
+      else closeDesktopSearch()
+    }
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      closeSidebar()
+      closeAllPanels()
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault()
+      searchInput.focus()
+    }
+  })
+  window.addEventListener('scroll', scheduleRefresh, {passive: true})
+  window.addEventListener('resize', scheduleRefresh)
+
+  try {
+    if (localStorage.getItem('dseasy-announcement') === 'dismissed') announcement.remove()
+  } catch (e) {}
+  try {
+    const platform = navigator.platform || navigator.userAgent || ''
+    if (!/Mac|iPhone|iPad|iPod/i.test(platform)) {
+      const kbd = searchWrap.querySelector('kbd')
+      if (kbd) kbd.textContent = 'Ctrl K'
+    }
+  } catch (e) {}
+  ensureHeadings()
+  for (const a of document.querySelectorAll('#doc-body a[href^="http://"], #doc-body a[href^="https://"]')) {
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+  }
+  buildSearchIndex()
+  enhanceCodeBlocks()
+  setTheme(root.dataset.theme === 'dark' ? 'dark' : 'light')
+  setActiveSection(activeSection())
+  refresh()
+})()
+</script>
+</body>
+</html>

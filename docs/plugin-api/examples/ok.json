@@ -1,0 +1,7 @@
+{
+  "apiVersion": "0.1",
+  "callId": "call_a",
+  "isError": false,
+  "value": 3,
+  "content": [{"type": "text", "text": "3"}]
+}

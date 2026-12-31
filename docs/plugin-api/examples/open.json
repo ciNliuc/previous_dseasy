@@ -1,0 +1,7 @@
+{
+  "apiVersion": "0.1",
+  "callId": "call_open",
+  "kind": "action",
+  "name": "org.example.images/open",
+  "arguments": {}
+}

@@ -68,5 +68,6 @@
 | --- | --- | --- |
 | [HarmonyOS 开发指南](DSEasy%20For%20Harmony/README.md) | ArkTS · ArkUI | 会话状态、原生能力、流式请求、签名调试 |
 | [Android 开发指南](DSEasy%20For%20Android/README.md) | Java 17 · Android SDK 35 | 消息渲染、引用交互、语音和回归测试 |
+| [插件 API 开发指南 0.1（预览）](docs/plugin-api/README.md) · [离线文档页](docs/plugin-api/index.html) | 声明式接口 · 双端契约 | 插件清单、动作/工具调用、适配与验收 |
 
 修改功能时同步更新对应平台文档。涉及两端的数据格式时，写明字段变化与旧会话的兼容方式。请勿提交密钥、签名材料、个人会话或含有隐私信息的调试日志。

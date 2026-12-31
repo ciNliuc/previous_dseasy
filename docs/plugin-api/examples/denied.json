@@ -1,0 +1,7 @@
+{
+  "apiVersion": "0.1",
+  "callId": "call_b",
+  "isError": true,
+  "error": {"code": "DENIED", "message": "本次调用未获授权。"},
+  "content": [{"type": "text", "text": "未获授权。"}]
+}
